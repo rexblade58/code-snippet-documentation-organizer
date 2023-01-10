@@ -1,7 +1,29 @@
-﻿class Organizer {
+﻿const fs = require('fs').promises;
+const path = require('path');
+class Organizer {
   constructor(dir) { this.dir = dir; }
-  async add(title, code) { return { title, code }; }
-  async list() { return []; }
-  async search(q) { return []; }
+  async add(title, code) {
+    await fs.mkdir(this.dir, { recursive: true });
+    const lang = (code.match(/`(\w+)/)?.[1]) || 'text';
+    const snippet = { title, lang, code, created: new Date().toISOString() };
+    const file = path.join(this.dir, title.replace(/[^a-zA-Z0-9]/g,'_') + '.json');
+    await fs.writeFile(file, JSON.stringify(snippet, null, 2));
+  }
+  async list(lang) {
+    await fs.mkdir(this.dir, { recursive: true });
+    const files = await fs.readdir(this.dir);
+    const snippets = [];
+    for (const f of files) {
+      if (!f.endsWith('.json')) continue;
+      const s = JSON.parse(await fs.readFile(path.join(this.dir, f), 'utf-8'));
+      if (!lang || s.lang === lang) snippets.push({ title: s.title, lang: s.lang, preview: s.code.split('\n')[0] });
+    }
+    return snippets;
+  }
+  async search(query) {
+    const all = await this.list();
+    const q = query.toLowerCase();
+    return all.filter(s => s.title.toLowerCase().includes(q) || s.lang.toLowerCase().includes(q));
+  }
 }
 module.exports = { Organizer };
