@@ -26,4 +26,18 @@ class Organizer {
     return all.filter(s => s.title.toLowerCase().includes(q) || s.lang.toLowerCase().includes(q));
   }
 }
+  async export(format = 'markdown') {
+    const all = await this.list();
+    if (format === 'markdown') {
+      return all.map(s => '## ' + s.title + '\n\n' + '`' + s.lang + '\n' + s.preview + '\n' + '`' + '\n').join('\n');
+    }
+    return JSON.stringify(all, null, 2);
+  }
+  async stats() {
+    const all = await this.list();
+    const byLang = {};
+    all.forEach(s => { byLang[s.lang] = (byLang[s.lang] || 0) + 1; });
+    return { total: all.length, byLanguage: byLang };
+  }
+
 module.exports = { Organizer };
