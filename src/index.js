@@ -1,6 +1,24 @@
 ﻿const fs = require('fs').promises;
 const path = require('path');
 class Organizer {
+  constructor(dir, opts = {}) { this.dir = dir; this.tagsFile = opts.tagsFile || '.tags.json'; }
+  async addTag(title, tag) {
+    const tags = await this._loadTags();
+    if (!tags[title]) tags[title] = [];
+    if (!tags[title].includes(tag)) tags[title].push(tag);
+    await fs.writeFile(path.join(this.dir, this.tagsFile), JSON.stringify(tags, null, 2));
+  }
+  async _loadTags() {
+    try { return JSON.parse(await fs.readFile(path.join(this.dir, this.tagsFile), 'utf-8')); } catch { return {}; }
+  }
+  async listByTag(tag) {
+    const tags = await this._loadTags();
+    const titles = Object.entries(tags).filter(([,ts]) => ts.includes(tag)).map(([t]) => t);
+    const all = await this.list();
+    return all.filter(s => titles.includes(s.title));
+  }
+
+class Organizer {
   constructor(dir) { this.dir = dir; }
   async add(title, code) {
     await fs.mkdir(this.dir, { recursive: true });
