@@ -1,1 +1,1 @@
-﻿{ "name": "codsnip", "version": "0.1.0", "description": "Code snippet organizer CLI", "main": "src/index.js", "bin": { "codsnip": "./src/cli.js" }, "license": "MIT" }
+﻿{ "name": "codsnip", "version": "1.0.0", "description": "Code snippet organizer CLI with search, tags, and export", "main": "src/index.js", "bin": { "codsnip": "./src/cli.js" }, "scripts": { "start": "node src/cli.js", "test": "node tests/run.js" }, "keywords": ["code-snippets", "organizer", "cli", "documentation", "notes"], "license": "MIT", "engines": { "node": ">=14.0.0" } }
