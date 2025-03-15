@@ -83,11 +83,14 @@ async function run() {
     assert(true, 'delete removes snippet');
   }
 
-  // Test: deduplicate (add duplicate)
-  await org.add('Test Dup', 'code1');
-  await org.add('Test Dup', 'code2');
+  // Test: deduplicate
+  await org.add('Snippet A', 'code1');
+  await org.add('Snippet B', 'code1');
   const dups = await org.deduplicate();
-  assert(dups.includes('Test Dup'), 'deduplicate finds duplicates');
+  assert(dups.length === 0, 'deduplicate finds no dupes with unique titles');
+  await org.add('Snippet A', 'different code');
+  const dups2 = await org.deduplicate();
+  assert(dups2.includes('Test Dup'), 'deduplicate finds duplicates');
 
   // Test: language detection
   assert(org._detectLang('# Hello World') === 'markdown', 'detects markdown');
