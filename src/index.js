@@ -59,3 +59,14 @@ class Organizer {
   }
 
 module.exports = { Organizer };
+  async deduplicate() {
+    const all = await this.list();
+    const seen = new Set();
+    const dups = [];
+    for (const s of all) {
+      const key = s.lang + ':' + s.title.toLowerCase();
+      if (seen.has(key)) dups.push(s.title);
+      else seen.add(key);
+    }
+    return dups;
+  }
