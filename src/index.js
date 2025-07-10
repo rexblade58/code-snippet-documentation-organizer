@@ -70,3 +70,13 @@ module.exports = { Organizer };
     }
     return dups;
   }
+  async importFromFile(filePath) {
+    const content = await fs.readFile(filePath, 'utf-8');
+    const blocks = content.match(/`(\w+)\n([\s\S]*?)`/g) || [];
+    for (const block of blocks) {
+      const lang = block.match(/`(\w+)/)[1];
+      const code = block.match(/`\w+\n([\s\S]*?)`/)[1];
+      await this.add('import-' + Date.now() + '-' + lang, code);
+    }
+    return blocks.length;
+  }
